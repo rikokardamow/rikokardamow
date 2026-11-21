@@ -48,6 +48,7 @@ Written 21 November 2026 on branch `improve/run-01`, cut from `origin/main` at `
 - **Acceptance check.** `git diff --stat` lists exactly the four files above. In `README.md`: the table reads `| Stocks, week ending 13 Nov 2026 | 417.8 |`, `| Change on the week | +3.4 |`, `| Same week of 2025 | 424.2 |`, `| 2021 to 2025 average | 433.6 |`, `| Gap to that average | −15.8 |`, `| 2021 to 2025 range | 424.2 to 448.1 |`; the caption and the `<img alt>` begin "US commercial crude stocks are 16 mb below the five-year average" and the alt ends "under the whole 2021 to 2025 range for the week."; the footer says "last built for the week ending 13 Nov 2026". `python3 -c "import xml.dom.minidom,sys;[xml.dom.minidom.parse(p) for p in sys.argv[1:]]" assets/stocks-light.svg assets/stocks-dark.svg` exits 0. `tail -1 build/data/wcestus1.csv` is `2026-11-13,417797`. No key appears in the transcript, the diff or the commit.
 - **Rights impact.** None: EIA, public domain, already credited in the caption.
 - **Implement in this run: yes.** Local, under an hour, public data, no new claim beyond what the EIA published.
+- **Status: done in 5ce837a.** Every acceptance value matched (table 417.8, +3.4, 424.2, 433.6, −15.8, 424.2 to 448.1; caption, alt, footer; last CSV row `2026-11-13,417797`; both SVGs parse; `--check` now exits 0 with `current: week ending 13 Nov 2026`). The diff is exactly the four listed files. No key in any file. Note: the machine's `python3` is 3.9.6 and `build.py` needs 3.10 or later (`itertools.pairwise`), so the rebuild ran under uv's Python 3.14; `--check` and the tests also run on 3.9.
 
 ### I-02 Show the record the opening line claims, and say what state nordcast is in
 
@@ -166,6 +167,7 @@ Written 21 November 2026 on branch `improve/run-01`, cut from `origin/main` at `
 - **Risk.** None.
 - **Acceptance check.** `git check-ignore -q .env .scratch/x .DS_Store` exits 0; `git status --short` is otherwise unchanged.
 - **Rights impact.** None.
+- **Status: done in ef37a26.** `git check-ignore .env .scratch/x .DS_Store` lists all three (the `-q` form errors on several paths); only `.gitignore` changed.
 - **Implement in this run: yes.**
 
 ### I-10 Refresh the gallery when the 13 Nov chart book exists
