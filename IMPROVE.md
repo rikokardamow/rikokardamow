@@ -110,6 +110,7 @@ Written 21 November 2026 on branch `improve/run-01`, cut from `origin/main` at `
 - **Acceptance check.** Done before I-01: `--check` with the key exits 1 and prints the exact stale message above. After I-01: exits 0 with `current: week ending 13 Nov 2026`. `env -u EIA_API_KEY python3 build/build.py --check` exits 2. After each run `git status --short` shows no change to `assets/`, `README.md` or `build/data/`. `python3 -m py_compile build/build.py` passes. `python3 build/build.py` (no flag, no key) still rebuilds from the cache as before.
 - **Rights impact.** None.
 - **Implement in this run: yes.** Local, small, testable, no content claim.
+- **Status: done in d82c2ed.** Checked before I-01: with the key, `--check` exited 1 and printed `README is built for the week ending 6 Nov 2026; EIA has 13 Nov 2026. Run build/build.py.`; without it, exit 2. Seven unittest cases in `build/tests/test_check.py` pass (newer week 1, same week 0, no key 2, EIA failure 2 without printing the error; recorded fixture `build/tests/fixtures/eia_latest.json`, no network). Run: `python3 -m unittest discover -s build/tests`. `py_compile` passes; `git status` shows no change to assets, README or data after `--check`.
 
 ### I-06 A three-line "start here" for a desk reader
 
