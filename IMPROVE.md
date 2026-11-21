@@ -95,6 +95,7 @@ Written 21 November 2026 on branch `improve/run-01`, cut from `origin/main` at `
 - **Acceptance check.** `grep -c "Powered by Global Fishing Watch" README.md` is 1; every sentence of the old paragraph appears unchanged in the new two (diff shows only the split, the blank line, `<sub>`/`</sub>` tags and the two lead-ins); the two paragraphs render as separate lines on a local Markdown preview (`python3 -m http.server 8616` if a preview is wanted; stop it afterwards).
 - **Rights impact.** None: every credit stays, under the same figures.
 - **Implement in this run: yes.** Layout only, local, no new claim.
+- **Status: done in acf8d5c.** Every old sentence is unchanged (word-for-word comparison of old and new, apart from the `<sub>` tags and the two lead-ins); `Powered by Global Fishing Watch` count is 1; two separate paragraphs. One detail: the credit sentence keeps its capital C after the lead-in ("Vessel map: Contains modified Copernicus ..."), so the owner's sentence is exact; the draft above lower-cased it. No preview server was started.
 
 ### I-05 A staleness check in the build script
 
