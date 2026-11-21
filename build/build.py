@@ -4,6 +4,7 @@ Run from anywhere after a Weekly Petroleum Status Report:
 
     EIA_API_KEY=... python3 build/build.py             # the stocks chart and its table
     EIA_API_KEY=... python3 build/build.py --gallery   # also copy the gallery charts in
+    EIA_API_KEY=... python3 build/build.py --check     # exit 1 if the EIA has a newer week
 
 Without a key it rebuilds from the cached CSV in build/data/. It writes
 assets/stocks-light.svg and assets/stocks-dark.svg, and rewrites the blocks between
@@ -25,7 +26,7 @@ import shutil
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,6 +157,57 @@ def stats(series, weeks):
         "first": year - 5,
         "last": year - 1,
     }
+
+
+def _open_json(url):
+    with urllib.request.urlopen(url, timeout=60) as resp:
+        return json.load(resp)
+
+
+def latest_week(key):
+    """The period of the newest weekly print of WCESTUS1 at the EIA, as a date."""
+    query = urllib.parse.urlencode(
+        {
+            "api_key": key,
+            "frequency": "weekly",
+            "data[0]": "value",
+            "facets[series][]": SERIES,
+            "sort[0][column]": "period",
+            "sort[0][direction]": "desc",
+            "offset": 0,
+            "length": 1,
+        }
+    )
+    page = _open_json(URL + "?" + query)["response"]["data"]
+    return date.fromisoformat(page[0]["period"])
+
+
+def built_week(text):
+    """The week the README was last built for, from its <!-- built --> block."""
+    block = re.search(r"<!-- built -->(.*?)<!-- /built -->", text, re.DOTALL)
+    found = re.search(r"week ending (\d{1,2} \w{3} \d{4})", block.group(1) if block else "")
+    if not found:
+        sys.exit("README.md has no 'week ending ...' date in its <!-- built --> block")
+    return datetime.strptime(found.group(1), "%d %b %Y").date()
+
+
+def check():
+    """Read-only: is the README behind the EIA? Exit code 0 current, 1 stale, 2 cannot tell."""
+    built = built_week(README.read_text())
+    key = os.environ.get("EIA_API_KEY")
+    if not key:
+        print(f"no EIA_API_KEY: cannot check the EIA; README is built for the week ending {day(built)}")
+        return 2
+    try:
+        newest = latest_week(key)
+    except Exception as err:  # the message is not printed: it could carry the request URL
+        print(f"could not reach the EIA ({type(err).__name__}); README is built for the week ending {day(built)}")
+        return 2
+    if newest > built:
+        print(f"README is built for the week ending {day(built)}; EIA has {day(newest)}. Run build/build.py.")
+        return 1
+    print(f"current: week ending {day(built)}")
+    return 0
 
 
 # ---------------------------------------------------------------- words
@@ -443,6 +495,8 @@ def table(s):
 
 
 def main():
+    if "--check" in sys.argv[1:]:
+        sys.exit(check())
     series = load()
     weeks = by_week(series)
     s = stats(series, weeks)
