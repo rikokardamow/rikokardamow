@@ -34,10 +34,10 @@ I came to this from finance and data work, where much of the job was cleaning nu
 <!-- stocks:chart -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stocks-dark.svg">
-  <img alt="US commercial crude stocks are 16 mb below the five-year average: 417.8 mb in the week ending 13 Nov 2026, under the whole 2021 to 2025 range for the week." src="assets/stocks-light.svg" width="100%">
+  <img alt="US commercial crude stocks are 13 mb below the five-year average: 418.9 mb in the week ending 20 Nov 2026, under the whole 2021 to 2025 range for the week." src="assets/stocks-light.svg" width="100%">
 </picture>
 
-*Figure: US commercial crude stocks are 16 mb below the five-year average. Stocks by ISO week excluding the Strategic Petroleum Reserve: 2026 so far (solid), 2025 (dashed), and the 2021 to 2025 range (shaded) and average (dotted). Units: mb; weekly. Source: US Energy Information Administration, Weekly Petroleum Status Report, series WCESTUS1; public domain; as of 2026-11-13.*
+*Figure: US commercial crude stocks are 13 mb below the five-year average. Stocks by ISO week excluding the Strategic Petroleum Reserve: 2026 so far (solid), 2025 (dashed), and the 2021 to 2025 range (shaded) and average (dotted). Units: mb; weekly. Source: U.S. EIA, Weekly Petroleum Status Report, Table 4 (WCESTUS1); public domain; week ending 20 Nov 2026, as retrieved 2026-11-26 19:38 UTC.*
 <!-- /stocks:chart -->
 
 <details>
@@ -48,12 +48,13 @@ I came to this from finance and data work, where much of the job was cleaning nu
 <!-- stocks:table -->
 | | mb |
 |:--|--:|
-| Stocks, week ending 13 Nov 2026 | 417.8 |
-| Change on the week | +3.4 |
-| Same week of 2025 | 424.2 |
-| 2021 to 2025 average | 433.6 |
-| Gap to that average | −15.8 |
-| 2021 to 2025 range | 424.2 to 448.1 |
+| Stocks, week ending 20 Nov 2026 | 418.9 |
+| Change on the week | +1.1 |
+| 2021 to 2025 average change, same week | −2.2 |
+| Same week of 2025 | 426.9 |
+| 2021 to 2025 average | 431.4 |
+| Gap to that average | −12.5 |
+| 2021 to 2025 range | 419.1 to 449.7 |
 <!-- /stocks:table -->
 
 </details>
@@ -161,5 +162,5 @@ These are built in private repositories and open once they have a record worth j
 **Find me** at [kardamow.com](https://kardamow.com) and [@kardamow on X](https://x.com/kardamow).
 
 <!-- built -->
-<sub>Stocks chart drawn by <code>build/build.py</code> from EIA data, last built for the week ending 13 Nov 2026. The other charts come from the repositories named beside them.</sub>
+<sub>Stocks chart drawn by <code>build/build.py</code> from EIA data, last built for the week ending 20 Nov 2026. The other charts come from the repositories named beside them.</sub>
 <!-- /built -->
