@@ -25,7 +25,7 @@ import shutil
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -111,6 +111,22 @@ def fetch(key):
     return sorted((date.fromisoformat(r["period"]), int(r["value"])) for r in rows if r.get("value") is not None)
 
 
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def meta_path():
+    return CACHE.with_name("wcestus1.meta.json")
+
+
+def read_meta():
+    """The vintage record written by the last keyed build, or None if it is missing or unreadable."""
+    try:
+        return json.loads(meta_path().read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def read_cache():
     with CACHE.open() as f:
         return [(date.fromisoformat(r["period"]), int(r["thousand_barrels"])) for r in csv.DictReader(f)]
@@ -143,6 +159,14 @@ def load():
             w.writerow(["period", "thousand_barrels"])
             w.writerows((d.isoformat(), v) for d, v in series)
         tmp.replace(CACHE)
+        # When this series was retrieved: the only vintage this script can state truthfully.
+        meta = {
+            "last_period": series[-1][0].isoformat(),
+            "retrieved_utc": utc_now().strftime("%Y-%m-%dT%H:%MZ"),
+            "rows": len(series),
+            "series": SERIES,
+        }
+        meta_path().write_text(json.dumps(meta, sort_keys=True, indent=2) + "\n")
         return series
     if not CACHE.exists():
         sys.exit("No EIA_API_KEY and no cached data in build/data/; set the key and rerun.")
@@ -511,12 +535,19 @@ def picture(s):
 
 
 def caption(s):
-    """What paper_style puts in <name>.tex: the finding, then units and source, never on the image."""
+    """What paper_style puts in <name>.tex: the finding, then units and source, never on the image.
+
+    The source clause ends with the week and, only when the meta file from a keyed build matches
+    that week, the time the series was retrieved. No release time is ever written from memory."""
+    meta = read_meta()
+    when = f"week ending {day(s['date'])}"
+    if meta and meta.get("last_period") == s["date"].isoformat() and meta.get("retrieved_utc"):
+        when += ", as retrieved " + meta["retrieved_utc"].replace("T", " ").rstrip("Z") + " UTC"
     return (
         f"*Figure: {headline(s)}. Stocks by ISO week excluding the Strategic Petroleum Reserve: "
         f"{s['year']} so far (solid), {s['year'] - 1} (dashed), and the {s['first']} to {s['last']} range "
-        f"(shaded) and average (dotted). Units: mb; weekly. Source: US Energy Information Administration, Weekly Petroleum Status "
-        f"Report, series {SERIES}; public domain; as of {s['date'].isoformat()}.*"
+        f"(shaded) and average (dotted). Units: mb; weekly. Source: U.S. EIA, Weekly Petroleum Status Report, "
+        f"Table 4 ({SERIES}); public domain; {when}.*"
     )
 
 

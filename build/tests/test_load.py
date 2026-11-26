@@ -56,7 +56,7 @@ class LoadTests(unittest.TestCase):
         return result, out.getvalue(), None
 
     def assertNoTmp(self):
-        self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ["wcestus1.csv"])
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir() if p.suffix != ".json"), ["wcestus1.csv"])
 
     def test_empty_reply_keeps_the_cache(self):
         result, out, exit_msg = self.run_load([])
