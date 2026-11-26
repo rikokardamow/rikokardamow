@@ -312,6 +312,7 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
   - The synthetic 8 Jan 2027 cut from I-14 (week 1, years 2022 to 2026): −4.553, 18.961, 1.338, −0.959, −3.832; mean 2.191, so the row reads `+2.2`.
 - **Risk.** Low. It adds one public number, mechanically derived from public-domain data and making no claim about the owner's record. 2020 never enters a span from 2021 on. In a week-53 build the benchmark is the week-52 change; that is noted in the code.
 - **Implement in this run: yes.**
+- Status: done in 9e26e09. Hand-worked values re-derived from the CSV as consecutive-print differences (an independent definition) and all matched the item: 13 Nov 0.6292 (+0.6), 20 Nov -2.19 (-2.2; tested on the 13 Nov cut plus the real 418,906 print, so the test does not depend on the cache tail), 8 Jan 2027 2.191 (+2.2). Added from my own working: 6 Nov 2026 week 45, -2.101, -5.400, 3.592, 2.089, 6.413, mean 0.9186 (+0.9); week-53 build (1 Jan 2027) week-52 changes -2.144, 1.694, -5.503, -1.178, -1.934, mean -1.813 (-1.8); missing year gives `n/a`. The seven-row table tests replace the six-row ones from I-15 (the I-15 table tests were updated, not loosened). The row is in the script only: README is rebuilt in I-13. 33 tests OK under /usr/bin/python3 3.9.6 and uv 3.12.15.
 
 #### I-19 The caption's "as of" is the week end, not the data vintage
 
