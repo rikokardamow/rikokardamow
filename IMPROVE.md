@@ -214,3 +214,123 @@ Four items are marked yes. Work in `~/Projects/_improve/rikokardamow` on `improv
 4. **I-04** Split the first-screen `<sub>` paragraph. Commit: "Findings before credits under the two top maps".
 
 Then stop. Items I-02, I-03, I-06, I-07, I-08, I-10, I-11 and I-12 wait for the owner; each has one line in `PARKING.md`.
+
+## Round 2 (26 Nov 2026)
+
+Read on 26 Nov 2026 at `5262098` on `improve/run-01` (8 commits ahead of `origin/main`, nothing pushed). `origin/main` is still `df45a6e`, so the public page still shows the 6 Nov stocks chart. `python3 -m unittest discover -s build/tests` passes (7 tests, all for `--check`). `EIA_API_KEY=… python3 build/build.py --check` (key read from `~/energy-forecasting/.env`, never printed) exits 1: `README is built for the week ending 13 Nov 2026; EIA has 20 Nov 2026. Run build/build.py.` A read-only refetch (in memory, cache not written) found 2,304 rows and no past value revised against the cache.
+
+### (a) Re-triage of round 1
+
+I-01, I-04, I-05 and I-09 are done and stay closed.
+
+- **I-02, still the owner's call.** The public nordcast scorecard is unchanged since 31 Oct: 23 calls per horizon, on-time 9.5%. Its last commit is 14 Nov, figures only. The owner must say whether the record is running again or paused, and so whether README line 93 ("forecasts … every quarter-hour") stays in the present tense. The owner also decides whether the "Records" table goes in.
+- **I-03, still the owner's call.** `~/Projects/earth-desk/src/earth_desk/colours.py:47-55` still uses red bins (`#e8432a`, `#c01f22`), and `earth-desk/paper/figures/t2ma_conus.png` (20 Nov) is byte-identical to the page's copy. A pixel scan finds red in 6.7% of that image and in no other gallery PNG. The owner must either authorise a run in earth-desk that redraws it with the `DIVERGING` scale already in `earth_desk/paper_style.py:174`, or drop or swap the map here in the meantime.
+- **I-06, still the owner's call, and the draft is now wrong.** Its third bullet says the LightGBM challenger "has not beaten persistence on the live record". The public scorecard says the opposite: at 15 min, `lightgbm_v1` scores pinball +6.0 MW against persistence (90% CI +3.5 to +8.4; positive is better), and direction hit is 45.0% against 26.1%. That is on 20 calls with 8.3% on time. Do not paste that bullet. If the owner wants the three lines, bullet 3 has to be redrafted from the scorecard on the day, with the 20-call caveat.
+- **I-07, still the owner's call.** `supply-or-demand` is still PUBLIC and not archived (pushed 14 Nov). The owner decides whether to link it, archive it or leave it.
+- **I-08, still the owner's call.** `git ls-remote --heads origin` on 26 Nov still lists the six merged branches. Deleting them is a push.
+- **I-10, still blocked; the block is another repo's build.** `~/energy-forecasting/.local/chartbook/book/` still ends at `2026-11-06`. `docs/chartbook/reference/A32…png` and `A17…png` are byte-identical to the page's copies, and `MANIFEST.json` carries the 6 Nov titles. The owner must run, or authorise, the 13 and 20 Nov chart-book builds in energy-forecasting. Once I-13 lands, the stocks chart will be two weeks ahead of "**What moved US crude this week:** … week ending 6 Nov 2026" (README line 23). The owner decides whether to change "this week" to "in the week ending 6 Nov" in the meantime, since that wording is theirs.
+- **I-11, still the owner's call.** The tools line is the owner's wording, and it depends on I-07.
+- **I-12, still parked.** It is cross-repo and 3 h or more. The owner decides whether the shared style module gets a dark export.
+
+One round-1 note was wrong: I-01's Risk says "If the API call fails, the script falls back to the cache". It does not. `load()` (`build/build.py:115-124`) has no fallback, and an empty reply overwrites the cache (see I-17).
+
+### (b) New items, ranked
+
+#### I-13 Rebuild the stocks chart for the 20 Nov print
+
+- **Why.** `--check` exits 1 on 26 Nov (above). The headline chart, caption, alt text, table and footer (README lines 37, 40, 51-56, 164) say 13 Nov. The EIA has published week ending 20 Nov: 418,906 kb.
+- **Exact change.** Same command as I-01, run from the worktree root under uv's Python (or `python3` once I-16 lands): `EIA_API_KEY="$(sed -n 's/^EIA_API_KEY=//p' ~/energy-forecasting/.env | tr -d '"' | head -1)" env -u VIRTUAL_ENV uv run --no-project --python 3.12 python build/build.py`. Do not pass `--gallery`. Touch nothing by hand. If I-16 to I-19 are being implemented, do this last so one rebuild carries them all.
+- **Acceptance.** Hand-worked from the five ISO-week-47 values 2021 to 2025 (433.111, 419.084, 449.664, 428.448, 426.929; sum 2,157.236): average 431.447; gap 418.906 − 431.447 = −12.541; change 418.906 − 417.797 = +1.109. The README table reads `| Stocks, week ending 20 Nov 2026 | 418.9 |`, `| Change on the week | +1.1 |`, `| Same week of 2025 | 426.9 |`, `| 2021 to 2025 average | 431.4 |`, `| Gap to that average | −12.5 |` and `| 2021 to 2025 range | 419.1 to 449.7 |`, plus the I-18 row if I-18 is in. The alt text reads `US commercial crude stocks are 13 mb below the five-year average: 418.9 mb in the week ending 20 Nov 2026, under the whole 2021 to 2025 range for the week.` The caption begins `*Figure: US commercial crude stocks are 13 mb below the five-year average.` The footer says `last built for the week ending 20 Nov 2026`. `tail -1 build/data/wcestus1.csv` is `2026-11-20,418906`, with 2,305 lines. Both SVGs parse with `xml.dom.minidom`. `--check` exits 0 with `current: week ending 20 Nov 2026`. `git diff --stat` lists only `README.md`, the two SVGs and the cache (plus `build/data/wcestus1.meta.json` if I-19 is in). If the EIA has a newer week by the time this runs, take the script's own printout, re-derive the five values the same way and record them in the Status line.
+- **Risk.** Low. "Under the whole range" holds by only 0.18 mb (418.906 against the 2022 low of 419.084), so a later revision could flip that clause. That is a reason to keep the script's wording rule, not to hand-edit. Publishing is a push and stays the owner's call.
+- **Implement in this run: yes.**
+
+#### I-14 The stocks chart breaks at the turn of the year
+
+- **Why.** Two failures, both reproduced with synthetic prints appended to the real cache:
+  (a) The print for the week ending **1 Jan 2027** falls in ISO week 53 of 2026 (`date(2027,1,1).isocalendar()` is `(2026, 53, 5)`). `by_week` drops week 53 (`build/build.py:132-137`), and `stats` clamps to week 52 (`:144`). The 2026 line and its dot therefore end at the 25 Dec value while the label says the 1 Jan value. With 25 Dec at 420.0 and 1 Jan at 410.0, the SVG has `<circle cx="413.3" cy="190.8">` (the y of 420.0) beside the label `2026 · 410.0 mb`. The cache already holds three earlier week-53 prints (2010-01-01, 2016-01-01, 2021-01-01) that were dropped the same way.
+  (b) The print for the week ending **8 Jan 2027** is week 1, so the dot sits at `x0 = 43.2`. The label is `text-anchor="middle"` at x 43.2 (`:379-382`), so about half of `2027 · 405.0 mb` lands left of the plot, 2.6 pt above the `400` tick label (x 39.2, y 218.5 against the label's y 215.9).
+- **Exact change** in `build/build.py`:
+  1. In `by_week`, keep every ISO week (delete `if week <= 52:`) and change the docstring to "ISO weeks 1 to 53".
+  2. In `stats`, use `cmp = min(week, 52)` for the five-year list and for `last_year`, and keep `"week": week`.
+  3. In `chart`, use `prior = [(w, v) for w, v in sorted(weeks.get(last, {}).items()) if w <= 52]` and `n = 53 if 53 in weeks.get(year, {}) else 52`. `X(w)` becomes `x0 + (w - 1) / (n - 1) * (x1 - x0)`, and the month-tick test becomes `X(1) <= X(start) <= X(n)`. The band stays on weeks 1 to 52.
+  4. Place the latest-print label with `anchor, lx = ("start", dx + 3) if dx - x0 < 30 else ("end", dx - 3) if x1 - dx < 30 else ("middle", dx)`, and write `x="{lx:.1f}" text-anchor="{anchor}"`.
+  Add `build/tests/test_year_turn.py`. It builds series from the cached CSV cut at 13 Nov 2026 and appends the synthetic prints 20 Nov 418,906; 27 Nov, 4, 11 and 18 Dec 418,000 each; 25 Dec 420,000; 1 Jan 2027 410,000; 8 Jan 2027 405,000.
+- **Acceptance** (values from a scratch run of exactly this change):
+  - Cut at 13 Nov: both SVGs are byte-identical to the committed ones (sha256 light `90e94441…881a44b0`, dark `0644a267…88b095ed`). Week-53 handling and label placement change nothing mid-year.
+  - Cut at 1 Jan 2027: `stats` gives week 53, value 410.0, avg 421.6102 (week-52 values 417.851, 420.646, 431.065, 415.601, 422.888; sum 2,108.051) and last_year 422.888. The circle is at `(413.3, 207.6)`, which equals the last point of the 2026 path. The label is `text-anchor="end"`, x 410.3.
+  - Cut at 25 Dec: the circle is at `(413.3, 190.8)` and the label is `end` anchored.
+  - Cut at 8 Jan 2027: week 1, avg 423.8012, last_year 419.056; the circle is at `(43.2, 205.9)`, and the label is `text-anchor="start"`, x 46.2.
+  - In every case the circle equals the last coordinate of the current-year path.
+- **Risk.** Low. In the one build a year that lands on ISO week 53, the table's "Same week of 2025" is 2025's week 52. Say so in the `stats` comment. 2020's week 53 is kept in `weeks` but never enters a 2021-onwards span.
+- **Implement in this run: yes.** It fires on the release of about 6 to 7 Jan 2027.
+
+#### I-15 Tests for the numbers the page publishes
+
+- **Why.** The only tests (`build/tests/test_check.py`) cover `--check`. No test covers `by_week`, `stats`, `signed`, `headline`, `where_in_range`, `table` or `chart`, which make every number in README lines 37 to 56.
+- **Exact change.** Add `build/tests/test_numbers.py`, standard library only, with no network (patch `urllib.request.urlopen` to raise). It reads `build/data/wcestus1.csv` directly and cuts it at a fixed date, so later prints do not break it. Cases:
+  1. Cut at 13 Nov 2026: week 46; value 417.797; change 3.380; last_year 424.155; avg 433.6372, hand-worked from 434.020 + 431.665 + 448.054 + 430.292 + 424.155 = 2,168.186, divided by 5; lo 424.155; hi 448.054 (`assertAlmostEqual`, places=4). `table(s).splitlines()[2:]` equals README lines 51-56 at `5262098` exactly. `headline` gives `…16 mb below…`, and `where_in_range` gives `under the whole 2021 to 2025 range for the week`.
+  2. Cut at 6 Nov 2026: change 4.657 (414.417 − 409.760, which agrees with the waterfall caption's "built 4.7 mb"); avg 433.008; table rows `414.4`, `+4.7`, `427.6`, `433.0`, `−18.6` and `427.6 to 439.4`; headline `…19 mb below…`.
+  3. `signed`: 0.04 → `0.0`, −0.04 → `0.0`, 3.38 → `+3.4`, −15.8372 → `−15.8` (U+2212).
+  4. `headline`: value = avg − 1.4 gives `…in line with…`; avg − 1.6 gives `…2 mb below…`. `where_in_range` with value equal to lo gives `inside the …`.
+  5. Golden SVGs: `chart()` on the 13 Nov cut hashes to the two sha256 values in I-14.
+- **Acceptance.** `python3 -m unittest discover -s build/tests` passes under the machine's `/usr/bin/python3` (3.9.6, after I-16) and under uv's 3.12. Changing `"avg": sum(five) / len(five)` to divide by 4 makes cases 1, 2 and 5 fail, so revert it after confirming.
+- **Risk.** None. The tests pin cut dates, not the moving cache tail.
+- **Implement in this run: yes.**
+
+#### I-16 The documented command crashes on this machine's `python3`
+
+- **Why.** The docstring (`build/build.py:5-7`) says `python3 build/build.py`, but `/usr/bin/python3` is 3.9.6. `itertools.pairwise` (`:255`) only exists from 3.10, so a rebuild from a clean copy dies with `AttributeError: module 'itertools' has no attribute 'pairwise'` inside `chart()`. With a key set, `load()` has already rewritten the cache by then, so the run leaves a new cache beside old SVGs and an old README.
+- **Exact change.** Change `:255` to `for a, b in zip(labels, labels[1:]):`. Drop `import itertools` if nothing else uses it. Change `:13` to "runs on any Python 3.9 or later".
+- **Acceptance.** Already tried on a scratch copy: `env -u EIA_API_KEY /usr/bin/python3 build/build.py` exits 0 and writes `stocks-light.svg`, `stocks-dark.svg` and `README.md` byte-identical to the committed ones, the same as uv's 3.12. `python3 -m py_compile build/build.py` passes.
+- **Risk.** None. The dicts are mutated in place exactly as before.
+- **Implement in this run: yes.**
+
+#### I-17 A failed or short EIA reply can wipe the committed cache
+
+- **Why.** `load()` (`build/build.py:117-124`) writes whatever `fetch()` returns straight over `build/data/wcestus1.csv`. Mocking `fetch` to return `[]` leaves the cache with 1 line (the header), and then `stats` raises `IndexError: list index out of range`. A truncated reply would silently shrink the series that the chart and the table come from.
+- **Exact change.** In `load()`, read the existing cache first. If `fetch` returns no rows, fewer rows than the cache, or a last date earlier than the cache's, `sys.exit("EIA returned N rows to D; the cache has M to E. Cache kept, nothing written.")`, with no key in the message. Otherwise write to `wcestus1.csv.tmp` and `Path.replace` it onto the cache. Print `k earlier weeks differ from the cache (revised by the EIA)` when k > 0, so a revision is seen, not silently absorbed.
+- **Acceptance.** These cases go in `build/tests/test_load.py`, with `build.CACHE` patched to a temp copy and `fetch` mocked:
+  - `[]`: `SystemExit`, and the cache's sha256 is unchanged.
+  - cache minus its last row: `SystemExit`, cache unchanged.
+  - cache plus `(2026-11-20, 418906)`: returns 2,304 rows, the last line is `2026-11-20,418906`, and nothing about revisions is printed.
+  - the same plus one changed past value: prints `1 earlier week differs…` and writes.
+  - No `.tmp` file is left behind in any case.
+- **Risk.** Low. A real EIA series restatement that drops rows would need a manual override (delete the cache, then rebuild). Say so in the exit message.
+- **Implement in this run: yes.**
+
+#### I-18 Put the seasonal benchmark for the weekly change in the table
+
+- **Why.** The traded WPSR number is the weekly change. The page's own record is benchmarked against the same-week seasonal change (README line 61; round-1 I-02). The table (`build/build.py:484-494`) gives the change (+3.4) but no benchmark, so a desk reader cannot tell a build from a seasonal build. This is desk-seat question 2 (a number the market trades around) and question 3 (a named benchmark) on the page's one live chart.
+- **Exact change.** In `stats`, add `norm_change`: the mean over the five comparison years of `weeks[y][cmp] − weeks[y][cmp − 1]`. For `cmp == 1`, use `weeks[y][1] − weeks[y − 1][max(weeks[y − 1])]`. If any year lacks either week, use `None`. In `table`, add the row `(f"{first} to {last} average change, same week", signed(norm_change) if norm_change is not None else "n/a")` straight after "Change on the week". Do not change the headline or caption.
+- **Acceptance.** Add these to `test_numbers.py`:
+  - Cut at 13 Nov (week 46): changes 1.017, −3.690, 8.700, 0.545, −3.426; mean 0.6292, so the row reads `+0.6`.
+  - Cut at 20 Nov (week 47): changes −0.909, −12.581, 1.610, −1.844, 2.774; sum −10.95; mean −2.19, so the row reads `−2.2`. Next to `+1.1`, that is a build 3.3 mb above the seasonal norm.
+  - The synthetic 8 Jan 2027 cut from I-14 (week 1, years 2022 to 2026): −4.553, 18.961, 1.338, −0.959, −3.832; mean 2.191, so the row reads `+2.2`.
+- **Risk.** Low. It adds one public number, mechanically derived from public-domain data and making no claim about the owner's record. 2020 never enters a span from 2021 on. In a week-53 build the benchmark is the week-52 change; that is noted in the code.
+- **Implement in this run: yes.**
+
+#### I-19 The caption's "as of" is the week end, not the data vintage
+
+- **Why.** The caption (`build/build.py:474-481`, README line 40) ends `as of 2026-11-13`, which is the period end. House rule 7.1 puts the vintage in "as of" (`as of 2026-11-04 10:30 ET`) and says never invent a release time. The chart book does this (`A32…tex`: `as of 2026-11-12 12:00 ET`). The script never records when it fetched, so it cannot state a true vintage.
+- **Exact change.** After a successful `fetch` in `load()`, write `build/data/wcestus1.meta.json` with sorted keys: `{"last_period": "YYYY-MM-DD", "retrieved_utc": "YYYY-MM-DDTHH:MMZ", "rows": N, "series": "WCESTUS1"}`. `caption()` reads it. If `last_period` equals `s["date"]`, the source clause ends `Source: U.S. EIA, Weekly Petroleum Status Report, Table 4 (WCESTUS1); public domain; week ending 20 Nov 2026, as retrieved 2026-11-26 14:05 UTC.*`. If the file is missing or does not match, it ends `…; public domain; week ending 20 Nov 2026.*`, with no time at all. A keyless rebuild never touches the meta file.
+- **Acceptance.**
+  - After a keyed build, the caption matches `as retrieved \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\.\*$`.
+  - A second, keyless rebuild leaves `README.md`, both SVGs and the meta file byte-identical, which satisfies the house rule that output is identical between runs.
+  - In a temp copy with the meta file deleted, the caption ends `week ending 20 Nov 2026.*`.
+  - A unit test covers both branches with a patched path.
+- **Risk.** Low. It changes script-written caption text only, not the owner's prose.
+- **Implement in this run: yes.**
+
+### Order for the implementer
+
+Work in `~/Projects/_improve/rikokardamow` on `improve/run-01`, one commit per item, with the commit identity from section 3. No push, and no `git add -A`.
+
+1. I-16
+2. I-15, which locks the current numbers
+3. I-14
+4. I-17
+5. I-18
+6. I-19
+7. I-13 last: one keyed rebuild, then `--check` must exit 0
+
+Run `python3 -m unittest discover -s build/tests` under `/usr/bin/python3` and under uv's 3.12 before each commit. Stop after that. Nothing in round 2 needs an owner decision. The owner's calls are the round-1 items above, plus the push.
