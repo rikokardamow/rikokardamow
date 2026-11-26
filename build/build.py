@@ -111,20 +111,42 @@ def fetch(key):
     return sorted((date.fromisoformat(r["period"]), int(r["value"])) for r in rows if r.get("value") is not None)
 
 
+def read_cache():
+    with CACHE.open() as f:
+        return [(date.fromisoformat(r["period"]), int(r["thousand_barrels"])) for r in csv.DictReader(f)]
+
+
 def load():
     key = os.environ.get("EIA_API_KEY")
     if key:
         series = fetch(key)
+        old = read_cache() if CACHE.exists() else []
+        # A short, empty or older reply must not replace the committed series.
+        if not series or len(series) < len(old) or (old and series[-1][0] < old[-1][0]):
+            got = f"{len(series)} rows to {series[-1][0].isoformat() if series else 'none'}"
+            had = f"{len(old)} to {old[-1][0].isoformat()}" if old else "no rows"
+            sys.exit(
+                f"EIA returned {got}; the cache has {had}. Cache kept, nothing written. "
+                "If the EIA really restated the series, delete build/data/wcestus1.csv and rebuild."
+            )
+        new = dict(series)
+        revised = sum(1 for d, v in old if new.get(d) != v)
+        if revised:
+            print(
+                f"{revised} earlier week{' differs' if revised == 1 else 's differ'} "
+                "from the cache (revised by the EIA)"
+            )
         CACHE.parent.mkdir(parents=True, exist_ok=True)
-        with CACHE.open("w", newline="") as f:
+        tmp = CACHE.with_name(CACHE.name + ".tmp")
+        with tmp.open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["period", "thousand_barrels"])
             w.writerows((d.isoformat(), v) for d, v in series)
+        tmp.replace(CACHE)
         return series
     if not CACHE.exists():
         sys.exit("No EIA_API_KEY and no cached data in build/data/; set the key and rerun.")
-    with CACHE.open() as f:
-        return [(date.fromisoformat(r["period"]), int(r["thousand_barrels"])) for r in csv.DictReader(f)]
+    return read_cache()
 
 
 def by_week(series):
