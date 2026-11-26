@@ -91,6 +91,15 @@ class YearTurnTests(unittest.TestCase):
         self.assertEqual(circle, (43.2, 205.9))
         self.assertEqual(circle, last)
         self.assertEqual(label, ("start", 46.2, "2027 · 405.0 mb"))
+        # Week 1 minus the last week of the year before, 2022 to 2026: -4.553, 18.961, 1.338, -0.959, -3.832
+        self.assertAlmostEqual(s["norm_change"], 10.955 / 5, places=4)
+        self.assertEqual(build.table(s).splitlines()[4], "| 2022 to 2026 average change, same week | +2.2 |")
+
+    def test_seasonal_change_in_a_week_53_build_uses_week_52(self):
+        s, _, _ = render("2027-01-01")
+        # Week 52 minus week 51, 2021 to 2025: -2.144, 1.694, -5.503, -1.178, -1.934; sum -9.065
+        self.assertAlmostEqual(s["norm_change"], -9.065 / 5, places=4)
+        self.assertEqual(build.table(s).splitlines()[4], "| 2021 to 2025 average change, same week | −1.8 |")
 
     def test_dot_is_on_the_line_in_dark_too(self):
         for day in ("2026-12-25", "2027-01-01", "2027-01-08"):

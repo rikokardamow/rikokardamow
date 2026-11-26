@@ -167,6 +167,18 @@ def stats(series, weeks):
     cmp = min(week, 52)
     five = [weeks[y][cmp] for y in range(year - 5, year) if cmp in weeks.get(y, {})]
     value = kb / 1000
+    # The seasonal benchmark for the weekly change: the mean, over the same five years, of the
+    # change from the week before. For week 1 the week before is the last week of the year
+    # before. In a week-53 build it is the week-52 change. None if any year lacks a week.
+    changes = []
+    for y in range(year - 5, year):
+        w = weeks.get(y, {})
+        if cmp > 1:
+            now, before = w.get(cmp), w.get(cmp - 1)
+        else:
+            now, before = w.get(1), weeks.get(y - 1, {}).get(max(weeks.get(y - 1, {0: None})))
+        changes.append(None if now is None or before is None else now - before)
+    norm_change = None if None in changes else sum(changes) / len(changes)
     return {
         "date": latest,
         "year": year,
@@ -175,6 +187,7 @@ def stats(series, weeks):
         "change": value - prev_kb / 1000,
         "last_year": weeks.get(year - 1, {}).get(cmp),
         "avg": sum(five) / len(five),
+        "norm_change": norm_change,
         "lo": min(five),
         "hi": max(five),
         "first": year - 5,
@@ -512,6 +525,10 @@ def table(s):
     rows = [
         ("Stocks, week ending " + day(s["date"]), f"{s['value']:.1f}"),
         ("Change on the week", signed(s["change"])),
+        (
+            f"{s['first']} to {s['last']} average change, same week",
+            signed(s["norm_change"]) if s["norm_change"] is not None else "n/a",
+        ),
         (f"Same week of {s['year'] - 1}", f"{ly:.1f}" if ly else "n/a"),
         (f"{s['first']} to {s['last']} average", f"{s['avg']:.1f}"),
         ("Gap to that average", signed(s["value"] - s["avg"])),
