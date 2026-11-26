@@ -262,7 +262,8 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
   - Cut at 8 Jan 2027: week 1, avg 423.8012, last_year 419.056; the circle is at `(43.2, 205.9)`, and the label is `text-anchor="start"`, x 46.2.
   - In every case the circle equals the last coordinate of the current-year path.
 - **Risk.** Low. In the one build a year that lands on ISO week 53, the table's "Same week of 2025" is 2025's week 52. Say so in the `stats` comment. 2020's week 53 is kept in `weeks` but never enters a 2021-onwards span.
-- **Implement in this run: yes.** It fires on the release of about 6 to 7 Jan 2027.
+- **Implement in this run: yes.**
+- Status: done in e27f33d. Reproduced first: with the new `build/tests/test_year_turn.py` (5 tests) and the old code, the 1 Jan 2027 cut gave week 52 and the 25 Dec and 8 Jan labels stayed `middle`. After the change the item's values all hold: 1 Jan 2027 is (2026, week 53), value 410.0, avg 421.6102 (week-52 values 417.851, 420.646, 431.065, 415.601, 422.888 re-read from the CSV), last_year 422.888, circle (413.3, 207.6) equal to the path end, label `end` at 410.3; 25 Dec circle (413.3, 190.8), `end`; 8 Jan 2027 week 1, avg 423.8012 (413.298, 439.607, 432.403, 414.642, 419.056), last_year 419.056, circle (43.2, 205.9), label `start` at 46.2; dark theme dot also equals the path end. The 13 Nov cut still hashes to the committed SVGs (golden test from I-15). 21 tests OK under /usr/bin/python3 3.9.6 and uv 3.12.15; keyless rebuild leaves README and SVGs unchanged. It fires on the release of about 6 to 7 Jan 2027.
 
 #### I-15 Tests for the numbers the page publishes
 
