@@ -128,20 +128,22 @@ def load():
 
 
 def by_week(series):
-    """{iso_year: {iso_week: mb}} for ISO weeks 1 to 52. Week 53 is dropped."""
+    """{iso_year: {iso_week: mb}} for ISO weeks 1 to 53."""
     out = {}
     for d, kb in series:
         year, week, _ = d.isocalendar()
-        if week <= 52:
-            out.setdefault(year, {})[week] = kb / 1000
+        out.setdefault(year, {})[week] = kb / 1000
     return out
 
 
 def stats(series, weeks):
     (latest, kb), (_, prev_kb) = series[-1], series[-2]
     year, week, _ = latest.isocalendar()
-    week = min(week, 52)
-    five = [weeks[y][week] for y in range(year - 5, year) if week in weeks.get(y, {})]
+    # In a year with an ISO week 53 (the print for the week ending 1 Jan 2027 is one), the
+    # earlier years have no week 53 to compare with, so the comparison and the same-week
+    # figures use week 52: "Same week of 2025" is then 2025's week 52.
+    cmp = min(week, 52)
+    five = [weeks[y][cmp] for y in range(year - 5, year) if cmp in weeks.get(y, {})]
     value = kb / 1000
     return {
         "date": latest,
@@ -149,7 +151,7 @@ def stats(series, weeks):
         "week": week,
         "value": value,
         "change": value - prev_kb / 1000,
-        "last_year": weeks.get(year - 1, {}).get(week),
+        "last_year": weeks.get(year - 1, {}).get(cmp),
         "avg": sum(five) / len(five),
         "lo": min(five),
         "hi": max(five),
@@ -277,7 +279,8 @@ def chart(s, weeks, theme):
         if len(vals) == len(span):
             band.append((w, min(vals), max(vals), sum(vals) / len(vals)))
     this = sorted(weeks.get(year, {}).items())
-    prior = sorted(weeks.get(last, {}).items())
+    prior = [(w, v) for w, v in sorted(weeks.get(last, {}).items()) if w <= 52]
+    n = 53 if 53 in weeks.get(year, {}) else 52  # the last week on the axis
 
     every = [v for _, lo, hi, _ in band for v in (lo, hi)] + [v for _, v in this + prior]
     step = 25 if max(every) - min(every) < 160 else 50
@@ -285,7 +288,7 @@ def chart(s, weeks, theme):
     vmax = math.ceil((max(every) + 6) / step) * step
 
     def X(w):
-        return x0 + (w - 1) / 51 * (x1 - x0)
+        return x0 + (w - 1) / (n - 1) * (x1 - x0)
 
     def Y(v):
         return y1 - (v - vmin) / (vmax - vmin) * (y1 - y0)
@@ -343,7 +346,7 @@ def chart(s, weeks, theme):
     for m in range(1, 13):
         start = date(year, m, 1).timetuple().tm_yday / 7 + 0.5
         mid = date(year, m, 15).timetuple().tm_yday / 7 + 0.5
-        if X(1) <= X(start) <= X(52):
+        if X(1) <= X(start) <= X(n):
             out.append(
                 f'<line x1="{X(start):.1f}" x2="{X(start):.1f}" y1="{y1:.1f}" y2="{y1 + 3:.1f}" '
                 f'stroke="{c["baseline"]}" stroke-width="0.6"/>'
@@ -374,9 +377,11 @@ def chart(s, weeks, theme):
     dx, dy = X(this[-1][0]), Y(this[-1][1])
     near = [Y(v) for _, v in this[-5:]]  # the line under and beside the label
     ly = max(near) + 10 if s["value"] < s["avg"] else min(near) - 5
+    # Centred under the dot, unless that would run off the plot: then it sits inside the edge.
+    anchor, lx = ("start", dx + 3) if dx - x0 < 30 else ("end", dx - 3) if x1 - dx < 30 else ("middle", dx)
     out.append(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="1.75" fill="{c["current"]}"/>')
     out.append(
-        f'<text class="lab halo" x="{dx:.1f}" y="{ly:.1f}" text-anchor="middle" '
+        f'<text class="lab halo" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
         f'style="fill:{c["current"]}">{year} · {s["value"]:.1f} mb</text>'
     )
 
