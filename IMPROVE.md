@@ -284,7 +284,7 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
 - **Acceptance.** Already tried on a scratch copy: `env -u EIA_API_KEY /usr/bin/python3 build/build.py` exits 0 and writes `stocks-light.svg`, `stocks-dark.svg` and `README.md` byte-identical to the committed ones, the same as uv's 3.12. `python3 -m py_compile build/build.py` passes.
 - **Risk.** None. The dicts are mutated in place exactly as before.
 - **Implement in this run: yes.**
-- Status: done in I16SHA. Reproduced first: `python3 -m unittest discover -s build/tests` under /usr/bin/python3 3.9.6 failed with `AttributeError: module 'itertools' has no attribute 'pairwise'` (new `build/tests/test_dodge.py`, 2 tests). After the change: 9 tests OK under 3.9.6 and under uv 3.12.15; `py_compile` passes; keyless `/usr/bin/python3 build/build.py` exits 0 and leaves README and both SVGs unchanged (`git status` shows only `build/build.py` and the new test).
+- Status: done in 8e5ef88. Reproduced first: `python3 -m unittest discover -s build/tests` under /usr/bin/python3 3.9.6 failed with `AttributeError: module 'itertools' has no attribute 'pairwise'` (new `build/tests/test_dodge.py`, 2 tests). After the change: 9 tests OK under 3.9.6 and under uv 3.12.15; `py_compile` passes; keyless `/usr/bin/python3 build/build.py` exits 0 and leaves README and both SVGs unchanged (`git status` shows only `build/build.py` and the new test).
 
 #### I-17 A failed or short EIA reply can wipe the committed cache
 
