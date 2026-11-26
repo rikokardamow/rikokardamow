@@ -325,6 +325,7 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
   - A unit test covers both branches with a patched path.
 - **Risk.** Low. It changes script-written caption text only, not the owner's prose.
 - **Implement in this run: yes.**
+- Status: done in bb644f2 (script and unit tests). `build/tests/test_meta.py`, 7 tests written first (6 failed or errored against the old code): a keyed load writes `wcestus1.meta.json` with sorted keys (`last_period`, `retrieved_utc`, `rows`, `series`) using a mocked clock; the caption ends `...Table 4 (WCESTUS1); public domain; week ending 20 Nov 2026, as retrieved 2026-11-26 14:05 UTC.*` when the meta matches the week, and `...; public domain; week ending 20 Nov 2026.*` when the file is missing, for another week, or unreadable; a keyless load never creates or touches it; a refused reply writes none. The source clause now reads `U.S. EIA, Weekly Petroleum Status Report, Table 4 (WCESTUS1)` exactly as this item specifies (it said `US Energy Information Administration ... series WCESTUS1` before). The README is not rebuilt here: the keyed build, the `as retrieved` regex check on the README and the keyless byte-identity check are done in I-13. 40 tests OK under /usr/bin/python3 3.9.6 and uv 3.12.15.
 
 ### Order for the implementer
 
