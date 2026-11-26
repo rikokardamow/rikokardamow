@@ -10,14 +10,13 @@ Without a key it rebuilds from the cached CSV in build/data/. It writes
 assets/stocks-light.svg and assets/stocks-dark.svg, and rewrites the blocks between
 <!-- name --> and <!-- /name --> in README.md. The gallery charts are drawn in the
 other repositories (see GALLERY); --gallery copies the current ones into
-assets/gallery/. Standard library only, so it runs on any Python 3.10 or later.
+assets/gallery/. Standard library only, so it runs on any Python 3.9 or later.
 
 Data: EIA series WCESTUS1, US ending stocks of crude oil excluding the SPR,
 thousand barrels, weekly. Public domain.
 """
 
 import csv
-import itertools
 import json
 import math
 import os
@@ -252,7 +251,7 @@ def path(points):
 def dodge(labels, gap=15, top=0, bottom=10_000):
     """Push label y positions apart, keeping order, so no two are closer than `gap`."""
     labels.sort(key=lambda lab: lab["y"])
-    for a, b in itertools.pairwise(labels):
+    for a, b in zip(labels, labels[1:]):
         if b["y"] - a["y"] < gap:
             b["y"] = a["y"] + gap
     overflow = labels[-1]["y"] - bottom if labels else 0
