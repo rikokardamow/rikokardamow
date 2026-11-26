@@ -276,6 +276,7 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
 - **Acceptance.** `python3 -m unittest discover -s build/tests` passes under the machine's `/usr/bin/python3` (3.9.6, after I-16) and under uv's 3.12. Changing `"avg": sum(five) / len(five)` to divide by 4 makes cases 1, 2 and 5 fail, so revert it after confirming.
 - **Risk.** None. The tests pin cut dates, not the moving cache tail.
 - **Implement in this run: yes.**
+- Status: done in 4fc1205. `build/tests/test_numbers.py`, 7 tests, no network (urlopen patched to raise), cut dates pinned. Every hand-worked value in the item matched the code first time (13 Nov: avg 433.6372, change 3.380, lo 424.155, hi 448.054; 6 Nov: change 4.657, avg 433.008, table rows as listed; both golden sha256 values equal the committed SVGs). Mutation check: with `"avg": sum(five) / 4`, 4 tests failed (13 Nov numbers, 13 Nov table, 6 Nov, golden SVGs); reverted. After: 16 tests OK under /usr/bin/python3 3.9.6 and uv 3.12.15.
 
 #### I-16 The documented command crashes on this machine's `python3`
 
