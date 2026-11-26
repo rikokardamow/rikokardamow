@@ -300,6 +300,7 @@ One round-1 note was wrong: I-01's Risk says "If the API call fails, the script 
   - No `.tmp` file is left behind in any case.
 - **Risk.** Low. A real EIA series restatement that drops rows would need a manual override (delete the cache, then rebuild). Say so in the exit message.
 - **Implement in this run: yes.**
+- Status: done in 8bbf7d4. Problem confirmed from `load()` before coding (it wrote `fetch()`'s result straight over the cache). `build/tests/test_load.py`, 8 tests, written first: 5 failed against the old code, all 8 pass after. Cases: empty reply, reply without the last row, same length but older end (all `SystemExit`, cache sha256 unchanged, no key in the message); cache plus 2026-11-20 returns 2,304 rows, last line `2026-11-20,418906`, no revision note; one changed past value prints `1 earlier week differs from the cache (revised by the EIA)`; two print the plural; no cache yet writes a fresh one; keyless load reads and writes nothing; no `.tmp` left in any case. The tests use a temp copy of the cache cut at 13 Nov (2,303 rows), so they do not move when the real cache grows. 29 tests OK under /usr/bin/python3 3.9.6 and uv 3.12.15.
 
 #### I-18 Put the seasonal benchmark for the weekly change in the table
 
